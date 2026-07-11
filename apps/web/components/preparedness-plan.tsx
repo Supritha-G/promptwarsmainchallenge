@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { generatePlan } from '@/lib/api';
+import { generatePlan, getErrorMessage } from '@/lib/api';
 import { hashString } from '@/lib/hash';
 import { useLanguage } from '@/lib/language-context';
 import type { RiskLevel, UserProfile } from '@/lib/types';
@@ -22,7 +22,7 @@ export function PreparednessPlan({ profile }: { profile: UserProfile }) {
   const [generation, setGeneration] = useState(0);
   const [activeTab, setActiveTab] = useState<Tab>('beforeEvent');
 
-  const { data, isLoading, isError, refetch, isFetching } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['preparedness-plan', profile, generation],
     queryFn: () => generatePlan(profile),
     staleTime: Infinity,
@@ -74,7 +74,7 @@ export function PreparednessPlan({ profile }: { profile: UserProfile }) {
 
       {isError && (
         <div role="alert" className="text-red-600 dark:text-red-400">
-          <p>{t.errorGeneric}</p>
+          <p>{getErrorMessage(error, t.errorGeneric)}</p>
           <button onClick={() => refetch()} className="mt-2 text-sm font-medium text-monsoon-600 underline dark:text-monsoon-400">
             {t.retry}
           </button>

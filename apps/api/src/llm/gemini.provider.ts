@@ -1,5 +1,5 @@
-import { GoogleGenAI, Type, type Schema } from '@google/genai';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ApiError, GoogleGenAI, Type, type Schema } from '@google/genai';
+import { HttpException, HttpStatus, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type {
   JsonSchema,
@@ -50,8 +50,8 @@ export class GeminiProvider implements LlmProvider {
       const text = result.text;
       if (!text) throw new Error('Empty response from Gemini');
       return JSON.parse(text) as T;
-    } catch {
-      throw new InternalServerErrorException('The AI assistant could not generate a response right now');
+    } catch (err) {
+      this.handleGenerationError(err);
     }
   }
 
@@ -68,8 +68,22 @@ export class GeminiProvider implements LlmProvider {
       const text = result.text;
       if (!text) throw new Error('Empty response from Gemini');
       return text;
-    } catch {
-      throw new InternalServerErrorException('The AI assistant could not generate a response right now');
+    } catch (err) {
+      this.handleGenerationError(err);
     }
+  }
+
+  private handleGenerationError(err: unknown): never {
+    // Gemini's free tier enforces requests-per-minute and requests-per-day caps
+    // shared across every user of this app's single API key. Surface that
+    // distinctly from other failures so users see an accurate, actionable message
+    // instead of a generic error.
+    if (err instanceof ApiError && err.status === 429) {
+      throw new HttpException(
+        'Monsoon Mitra is getting a lot of requests right now and has hit its free AI quota. Please try again in a minute.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    throw new ServiceUnavailableException('The AI assistant could not generate a response right now');
   }
 }

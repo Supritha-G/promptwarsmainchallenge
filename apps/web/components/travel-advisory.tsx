@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { generateTravelAdvisory } from '@/lib/api';
+import { generateTravelAdvisory, getErrorMessage } from '@/lib/api';
 import { useLanguage } from '@/lib/language-context';
 import type { LocationInput, RiskLevel } from '@/lib/types';
 import { DatePicker } from './date-picker';
@@ -84,7 +84,7 @@ export function TravelAdvisoryCard({ homeLocation }: { homeLocation: LocationInp
 
       {mutation.isError && (
         <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
-          {t.errorGeneric}
+          {getErrorMessage(mutation.error, t.errorGeneric)}
         </p>
       )}
 

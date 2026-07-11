@@ -1,5 +1,12 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { BadGatewayException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Cache } from 'cache-manager';
 import { LocationQueryDto } from './dto/location-query.dto';
@@ -136,6 +143,15 @@ export class WeatherService {
       res = await fetch(url);
     } catch {
       throw new BadGatewayException('Unable to reach the weather provider');
+    }
+
+    // OpenWeatherMap's free tier is shared across everyone using this app's single
+    // API key. Surface a quota-specific message rather than a generic failure.
+    if (res.status === 429) {
+      throw new HttpException(
+        'Weather data is temporarily unavailable due to high demand on the free-tier quota. Please try again shortly.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     if (!res.ok) {

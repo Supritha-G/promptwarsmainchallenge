@@ -1,13 +1,13 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { getWeather } from '@/lib/api';
+import { getErrorMessage, getWeather } from '@/lib/api';
 import { useLanguage } from '@/lib/language-context';
 import type { LocationInput } from '@/lib/types';
 
 export function WeatherCard({ location }: { location: LocationInput }) {
   const { t } = useLanguage();
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['weather', location],
     queryFn: () => getWeather(location),
     staleTime: 5 * 60 * 1000,
@@ -32,7 +32,7 @@ export function WeatherCard({ location }: { location: LocationInput }) {
 
       {isError && (
         <div role="alert" className="text-red-600 dark:text-red-400">
-          <p>{t.errorGeneric}</p>
+          <p>{getErrorMessage(error, t.errorGeneric)}</p>
           <button onClick={() => refetch()} className="mt-2 text-sm font-medium text-monsoon-600 underline dark:text-monsoon-400">
             {t.retry}
           </button>

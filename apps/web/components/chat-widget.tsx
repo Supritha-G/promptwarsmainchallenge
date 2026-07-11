@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
-import { sendChatMessage } from '@/lib/api';
+import { getErrorMessage, sendChatMessage } from '@/lib/api';
 import { useLanguage } from '@/lib/language-context';
 import type { ChatHistoryEntry, LocationInput } from '@/lib/types';
 
@@ -98,7 +98,7 @@ export function ChatWidget({ locationContext }: { locationContext: LocationInput
         )}
         {mutation.isError && (
           <li role="alert" className="text-xs text-red-600 dark:text-red-400">
-            {t.errorGeneric}
+            {getErrorMessage(mutation.error, t.errorGeneric)}
           </li>
         )}
       </ul>

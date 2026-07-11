@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { explainRisk, getDerivedRisk } from '@/lib/api';
+import { explainRisk, getDerivedRisk, getErrorMessage } from '@/lib/api';
 import { useLanguage } from '@/lib/language-context';
 import type { LocationInput, RiskLevel } from '@/lib/types';
 
@@ -11,6 +11,9 @@ const RISK_STYLES: Record<RiskLevel, string> = {
   high: 'bg-orange-50 border-orange-300 text-orange-900 dark:bg-orange-950 dark:border-orange-800 dark:text-orange-200',
   severe: 'bg-red-50 border-red-400 text-red-900 dark:bg-red-950 dark:border-red-800 dark:text-red-200',
 };
+
+const ERROR_STYLE =
+  'bg-slate-50 border-slate-300 text-slate-700 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
@@ -31,6 +34,14 @@ export function AlertBanner({ location }: { location: LocationInput }) {
     enabled: hasActiveRisk,
     refetchInterval: hasActiveRisk ? FIVE_MINUTES_MS : false,
   });
+
+  if (riskQuery.isError) {
+    return (
+      <div role="alert" className={`rounded-xl border p-4 text-sm ${ERROR_STYLE}`}>
+        {getErrorMessage(riskQuery.error, t.errorGeneric)}
+      </div>
+    );
+  }
 
   if (!riskQuery.data) return null;
 
@@ -58,7 +69,9 @@ export function AlertBanner({ location }: { location: LocationInput }) {
   return (
     <div role="alert" aria-live="assertive" className={`rounded-xl border p-4 ${RISK_STYLES[riskQuery.data.riskLevel]}`}>
       <p className="text-xs font-semibold uppercase tracking-wide">{riskQuery.data.riskLevel} risk</p>
-      <p className="mt-1">{explainQuery.data?.message ?? t.loading}</p>
+      <p className="mt-1">
+        {explainQuery.isError ? getErrorMessage(explainQuery.error, t.errorGeneric) : (explainQuery.data?.message ?? t.loading)}
+      </p>
     </div>
   );
 }

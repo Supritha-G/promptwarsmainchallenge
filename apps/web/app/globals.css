@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@import 'react-day-picker/style.css';
+
+.monsoon-datepicker .rdp-root {
+  --rdp-accent-color: #3178f0;
+  --rdp-accent-background-color: #f0f7ff;
+  --rdp-today-color: #215bd1;
+  --rdp-day_button-border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.dark .monsoon-datepicker .rdp-root {
+  --rdp-accent-color: #5a9fff;
+  --rdp-accent-background-color: #1c3c84;
+  --rdp-today-color: #8ec0ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background: white;
+  color: #1c4399;
+  padding: 0.75rem 1rem;
+  border-radius: 0 0 0.5rem 0;
+}
+
+.dark .skip-link {
+  background: #0f172a;
+  color: #8ec0ff;
+}
+
+.skip-link:focus {
+  left: 0;
+}

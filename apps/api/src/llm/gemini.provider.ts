@@ -1,5 +1,5 @@
 import { ApiError, GoogleGenAI, Type, type Schema } from '@google/genai';
-import { HttpException, HttpStatus, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type {
   JsonSchema,
@@ -23,6 +23,7 @@ function toGeminiSchema(schema: JsonSchema): Schema {
 
 @Injectable()
 export class GeminiProvider implements LlmProvider {
+  private readonly logger = new Logger(GeminiProvider.name);
   private readonly client: GoogleGenAI;
   private readonly modelName: string;
 
@@ -74,6 +75,13 @@ export class GeminiProvider implements LlmProvider {
   }
 
   private handleGenerationError(err: unknown): never {
+    // The client only ever sees a sanitized message, so log the real cause here —
+    // otherwise a misconfigured key/model on a deployed host is undiagnosable.
+    this.logger.error(
+      err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+      err instanceof Error ? err.stack : undefined,
+    );
+
     // Gemini's free tier enforces requests-per-minute and requests-per-day caps
     // shared across every user of this app's single API key. Surface that
     // distinctly from other failures so users see an accurate, actionable message
